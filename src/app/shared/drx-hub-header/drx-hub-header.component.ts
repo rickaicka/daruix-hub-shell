@@ -82,12 +82,76 @@ export class DrxHubHeaderComponent {
       error: () => this.notificationsError.set(true),
     });
   }
-  openNotification(notice: HubNotification): void {
-    this.notificationsApi.markRead(notice.id).subscribe({next: () => this.refreshNotifications()});
-    this.notificationsOpen.set(false);
-    if (notice.route.startsWith('/hub/')) void this.router.navigateByUrl(notice.route);
+  /** Corrige o caminho legado usado pelas notificações do BFF. */
+  private notificationDestination(route: string): string | null {
+    if (!route?.startsWith('/hub/')) return null;
+
+    const legacyRmPath = '/hub/obras/requisicao-materiais';
+    const rmPath = '/hub/gestao-administrativa/requisicao-materiais';
+    const [beforeHash, hash] = route.split('#', 2);
+    const [pathname, query = ''] = beforeHash.split('?', 2);
+    const match = new RegExp(`^(?:${legacyRmPath}|${rmPath})(?:/(\\d+))?/?$`).exec(pathname);
+    if (!match) return route;
+
+    const params = new URLSearchParams(query);
+    const id = params.get('rm') ?? params.get('revision') ?? params.get('id') ?? match[1];
+    if (id != null) {
+      if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) return null;
+      params.delete('revision');
+      params.delete('id');
+      params.set('rm', id);
+    }
+    const suffix = params.toString();
+    return `${rmPath}${suffix ? '?' + suffix : ''}${hash ? '#' + hash : ''}`;
   }
 
+  /** Notificações antigas não incluíam o ID da revisão na rota. */
+  private async resolveNotificationDestination(notice: HubNotification): Promise<string | null> {
+    const destination = this.notificationDestination(notice.route);
+    if (!destination) return null;
+    const rmPath = '/hub/gestao-administrativa/requisicao-materiais';
+    if (destination.split(/[?#]/, 1)[0] !== rmPath) return destination;
+
+    const params = new URLSearchParams(destination.split('?')[1]?.split('#')[0] ?? '');
+    if (params.has('rm')) return destination;
+
+    const number = /\bRM(?:-PC|-)?\d{5}-\d{3}\b/i.exec(notice.message)?.[0]
+      ?? /\bRM(?:-PC|-)?\d{5}-\d{3}\b/i.exec(notice.title)?.[0];
+    if (!number) {
+      console.error('Notificação de RM sem ID nem número:', notice);
+      return null;
+    }
+
+    const id = await this.notificationsApi.findRmRevisionId(number);
+    if (id == null) {
+      console.error('Não foi possível localizar a revisão da RM:', number, notice);
+      return null;
+    }
+    params.set('rm', String(id));
+    return `${rmPath}?${params.toString()}`;
+  }
+
+  async openNotification(notice: HubNotification): Promise<void> {
+    try {
+      const destination = await this.resolveNotificationDestination(notice);
+      if (!destination) {
+        this.notificationsError.set(true);
+        return;
+      }
+      const navigated = await this.router.navigateByUrl(destination);
+      if (!navigated || !this.router.url.startsWith(destination.split('?')[0])) {
+        console.error('Navegação para a notificação não concluída:', destination, this.router.url);
+        return;
+      }
+      this.notificationsOpen.set(false);
+      this.notificationsApi.markRead(notice.id)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({ next: () => this.refreshNotifications(), error: error => console.error('Falha ao marcar notificação como lida:', error) });
+    } catch (error) {
+      console.error('Erro ao abrir notificação:', notice, error);
+      this.notificationsError.set(true);
+    }
+  }
 
   userLogged = input<HubUser | null>();
   isMobile = input<boolean>(false);
