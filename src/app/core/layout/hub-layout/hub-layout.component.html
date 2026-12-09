@@ -26,10 +26,18 @@
         @if (pageBreadcrumb().length) {
           <div class="hub-page-context">
             <drx-breadcrumb [items]="pageBreadcrumb()" />
-            <h1 class="drx-font-gothic-title-md bold-font">{{ pageTitle() }}</h1>
-          @if (pageSubtitle()) {
-            <p class="quicksand-m">{{ pageSubtitle() }}</p>
-          }
+
+            @if (showPageHeader()) {
+              <h1 class="drx-font-gothic-title-md bold-font">
+                {{ pageTitle() }}
+              </h1>
+
+              @if (pageSubtitle()) {
+                <p class="quicksand-m">
+                  {{ pageSubtitle() }}
+                </p>
+              }
+            }
           </div>
         }
         <router-outlet />

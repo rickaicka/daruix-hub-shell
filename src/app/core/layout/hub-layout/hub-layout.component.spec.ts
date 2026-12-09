@@ -1,11 +1,11 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, PRIMARY_OUTLET, type ActivatedRouteSnapshot } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { AuthStore } from '../../auth/store/auth.store';
 import { ViewportStore } from '../../device/viewport.store';
-import { HubLayoutComponent } from './hub-layout.component';
+import { HubLayoutComponent, resolvePageHeaderVisibility } from './hub-layout.component';
 
 describe('HubLayoutComponent', () => {
   let component: HubLayoutComponent;
@@ -111,5 +111,21 @@ describe('HubLayoutComponent', () => {
     expect(feature.route).toBe(
       '/hub/gestao-administrativa/cadastro-propostas'
     );
+  });
+});
+
+
+describe('Cabeçalho automático por rota', () => {
+  const node = (data: Record<string, unknown> = {}, children: ActivatedRouteSnapshot[] = [], outlet = PRIMARY_OUTLET): ActivatedRouteSnapshot =>
+    ({ data, children, outlet } as unknown as ActivatedRouteSnapshot);
+
+  it('exibe por padrão e oculta quando a rota principal solicita', () => {
+    expect(resolvePageHeaderVisibility(node({}, [node()]))).toBe(true);
+    expect(resolvePageHeaderVisibility(node({}, [node({}, [node({ showPageHeader: false })])]))).toBe(false);
+  });
+
+  it('permite sobrescrever a configuração e ignora outlets auxiliares', () => {
+    expect(resolvePageHeaderVisibility(node({ showPageHeader: false }, [node({ showPageHeader: true })]))).toBe(true);
+    expect(resolvePageHeaderVisibility(node({}, [node({ showPageHeader: false }, [], 'aux'), node()]))).toBe(true);
   });
 });

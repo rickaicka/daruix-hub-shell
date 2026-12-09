@@ -8,6 +8,8 @@ import {
 } from '@angular/core';
 import {
   NavigationEnd,
+  PRIMARY_OUTLET,
+  type ActivatedRouteSnapshot,
   Router,
   RouterOutlet
 } from '@angular/router';
@@ -28,6 +30,17 @@ import { AuthStore } from '../../auth/store/auth.store';
 import { ViewportStore } from '../../device/viewport.store';
 import { HubIconComponent } from '../../icons/hub-icon.component';
 import { DrxHubHeaderComponent } from '../../../shared/drx-hub-header/drx-hub-header.component';
+
+export function resolvePageHeaderVisibility(root: ActivatedRouteSnapshot): boolean {
+  let visible = true;
+  let route: ActivatedRouteSnapshot | undefined = root;
+  while (route) {
+    const configured = route.data['showPageHeader'];
+    if (typeof configured === 'boolean') visible = configured;
+    route = route.children.find(child => child.outlet === PRIMARY_OUTLET);
+  }
+  return visible;
+}
 
 @Component({
   selector: 'app-hub-layout',
@@ -61,6 +74,10 @@ export class HubLayoutComponent {
 
   readonly currentUrl = signal(
     this.normalizeRoute(this.router.url)
+  );
+
+  readonly showPageHeader = signal(
+    resolvePageHeaderVisibility(this.router.routerState.snapshot.root)
   );
 
   readonly modulos = computed(() =>
@@ -186,6 +203,9 @@ export class HubLayoutComponent {
       .subscribe(event => {
         this.currentUrl.set(
           this.normalizeRoute(event.urlAfterRedirects)
+        );
+        this.showPageHeader.set(
+          resolvePageHeaderVisibility(this.router.routerState.snapshot.root)
         );
       });
 
