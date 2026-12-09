@@ -1,3 +1,4 @@
+import { HomolBannerComponent } from '../homol-banner/homol-banner.component';
 import {
   Component,
   DestroyRef,
@@ -41,6 +42,7 @@ import { interval, of, switchMap, catchError } from 'rxjs';
   selector: 'app-drx-hub-header',
   standalone: true,
   imports: [
+    HomolBannerComponent,
     LucideMenu,
     LucideBell,
     LucideUser,

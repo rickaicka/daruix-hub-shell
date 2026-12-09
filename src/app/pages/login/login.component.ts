@@ -1,3 +1,4 @@
+import { HomolBannerComponent } from '../../shared/homol-banner/homol-banner.component';
 import {
   Component,
   computed,
@@ -35,6 +36,7 @@ type LoginFormModel = {
   selector: 'app-login',
   standalone: true,
   imports: [
+    HomolBannerComponent,
     FormField,
     FormsModule,
     LucideShieldCheck,
