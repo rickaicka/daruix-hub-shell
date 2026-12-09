@@ -98,4 +98,31 @@ jobs:
           docker compose -f compose.yml -f compose.source.yml pull shell
           docker compose -f compose.yml -f compose.source.yml up -d --no-deps --force-recreate shell
           docker compose -f compose.yml -f compose.source.yml ps shell
+
+          # O /health do Shell nao verifica o proxy para o BFF nem os MFEs.
+          # Testa o mesmo HTTPS da producao, sem enviar credenciais.
+          check_endpoint() {
+            path="$1"
+            expected="$2"
+            attempt=1
+            while [ "$attempt" -le 15 ]; do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' \
+                --connect-timeout 3 --max-time 8 \
+                --resolve daruix-hub.com.br:443:127.0.0.1 \
+                "https://daruix-hub.com.br${path}") || code=000
+              printf '%s -> HTTP %s (esperado %s)\n' "$path" "$code" "$expected"
+              if [ "$code" = "$expected" ]; then
+                return 0
+              fi
+              attempt=$((attempt + 1))
+              sleep 3
+            done
+            printf 'Falha no teste de disponibilidade: %s\n' "$path" >&2
+            return 1
+          }
+
+          check_endpoint /api/auth/me/ 401
+          check_endpoint /remotes/remessas/remoteEntry.json 200
+          check_endpoint /remotes/obras/remoteEntry.json 200
+          check_endpoint /remotes/cadastros/remoteEntry.json 200
           REMOTE

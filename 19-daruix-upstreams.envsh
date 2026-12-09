@@ -1,0 +1,12 @@
+#!/bin/sh
+# Sourced by the official Nginx entrypoint before 20-envsubst-on-templates.sh.
+# host.docker.internal may be provided only via /etc/hosts on Linux.
+# Preserve startup resolution for that local-development target.
+case "${BFF_UPSTREAM}" in
+    host.docker.internal|host.docker.internal:*)
+        export BFF_UPSTREAM_RESOLVE=""
+        ;;
+    *)
+        export BFF_UPSTREAM_RESOLVE="resolve"
+        ;;
+esac

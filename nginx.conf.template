@@ -3,23 +3,31 @@ map $http_x_forwarded_proto $daruix_forwarded_proto {
     "" $scheme;
 }
 
+# DNS interno das redes Docker (Nginx OSS >= 1.27.3).
+resolver 127.0.0.11 valid=10s ipv6=off;
+resolver_timeout 5s;
+
 upstream daruix_hub_bff {
-    server ${BFF_UPSTREAM};
+    zone daruix_hub_bff 64k;
+    server ${BFF_UPSTREAM} ${BFF_UPSTREAM_RESOLVE};
     keepalive 16;
 }
 
 upstream daruix_hub_remessas {
-    server ${REMESSAS_UPSTREAM};
+    zone daruix_hub_remessas 64k;
+    server ${REMESSAS_UPSTREAM} resolve;
     keepalive 16;
 }
 
 upstream daruix_hub_obras {
-    server ${OBRAS_UPSTREAM};
+    zone daruix_hub_obras 64k;
+    server ${OBRAS_UPSTREAM} resolve;
     keepalive 16;
 }
 
 upstream daruix_hub_cadastros {
-    server ${CADASTROS_UPSTREAM};
+    zone daruix_hub_cadastros 64k;
+    server ${CADASTROS_UPSTREAM} resolve;
     keepalive 16;
 }
 
