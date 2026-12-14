@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 import { AuthStore } from '../../auth/store/auth.store';
 import { ViewportStore } from '../../device/viewport.store';
-import { HubLayoutComponent, resolvePageHeaderVisibility } from './hub-layout.component';
+import { HubLayoutComponent, resolveHubBackTarget, resolvePageHeaderVisibility } from './hub-layout.component';
 
 describe('HubLayoutComponent', () => {
   let component: HubLayoutComponent;
@@ -127,5 +127,26 @@ describe('Cabeçalho automático por rota', () => {
   it('permite sobrescrever a configuração e ignora outlets auxiliares', () => {
     expect(resolvePageHeaderVisibility(node({ showPageHeader: false }, [node({ showPageHeader: true })]))).toBe(true);
     expect(resolvePageHeaderVisibility(node({}, [node({ showPageHeader: false }, [], 'aux'), node()]))).toBe(true);
+  });
+});
+
+
+describe('resolveHubBackTarget', () => {
+  it('returns the module or dashboard for listing routes', () => {
+    expect(resolveHubBackTarget('/hub/gestao-administrativa/cadastro-clientes')).toBe('/hub/gestao-administrativa');
+    expect(resolveHubBackTarget('/hub/obras/mapas-cotacao')).toBe('/hub/obras');
+    expect(resolveHubBackTarget('/hub/remessas/lista')).toBe('/hub/dashboard');
+    expect(resolveHubBackTarget('/hub/ordens-compra/todas?status=OPEN')).toBe('/hub/dashboard');
+  });
+  it('delegates form navigation to the feature, including query editors', () => {
+    for (const url of ['/hub/gestao-administrativa/cadastro-clientes?clientId=3',
+      '/hub/obras/composicao-servicos?nova=1', '/hub/obras/mapas-cotacao?mapa=2',
+      '/hub/ordens-compra/todas/3', '/hub/remessas/novo-memorando',
+      '/hub/gestao-administrativa/planilha-orcamento?id=3', '/hub/gestao-administrativa/requisicao-materiais?rm=1']) {
+      expect(resolveHubBackTarget(url)).toBeNull();
+    }
+  });
+  it('does not show a return button on dashboard, login or external portal', () => {
+    for (const url of ['/hub/dashboard', '/login', '/hub/obras/leilao-reverso?convite=1']) expect(resolveHubBackTarget(url)).toBeNull();
   });
 });

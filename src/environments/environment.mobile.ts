@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
+  homolLocal: false,
 
   apiUrl: 'https://daruix-hub.com.br/api',
 

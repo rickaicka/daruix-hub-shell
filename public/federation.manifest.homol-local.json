@@ -1,0 +1,6 @@
+{
+  "remessas": "http://localhost:5203/remoteEntry.json",
+  "obras": "http://localhost:5202/remoteEntry.json",
+  "gestao-administrativa": "http://localhost:5201/remoteEntry.json",
+  "ordens-compra": "http://localhost:5204/remoteEntry.json"
+}

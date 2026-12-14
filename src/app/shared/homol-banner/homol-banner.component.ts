@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 export function isHomolHostname(hostname: string): boolean {
   return hostname.toLowerCase() === 'homol.daruix-hub.com.br';
@@ -12,7 +13,7 @@ export function isHomolHostname(hostname: string): boolean {
     @if (isHomol) {
       <div class="homol-banner" role="note" aria-label="Ambiente de homologação">
         <span class="homol-banner__label">HML</span>
-        <span>Ambiente de homologação</span>
+        <span>{{ isLocal ? 'Ambiente de homologação local' : 'Ambiente de homologação' }}</span>
       </div>
     }
   `,
@@ -55,7 +56,8 @@ export function isHomolHostname(hostname: string): boolean {
   `],
 })
 export class HomolBannerComponent {
-  readonly isHomol = isHomolHostname(
+  readonly isLocal = environment.homolLocal;
+  readonly isHomol = this.isLocal || isHomolHostname(
     inject(DOCUMENT).defaultView?.location.hostname ?? '',
   );
 }

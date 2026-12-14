@@ -3,7 +3,9 @@ import { environment } from './environments/environment';
 
 const remoteHost = window.location.hostname;
 
-const federationSource = environment.production
+const federationSource = environment.homolLocal
+  ? '/federation.manifest.homol-local.json'
+  : environment.production
   ? '/federation.manifest.json'
   : {
       'remessas': `http://${remoteHost}:4301/remoteEntry.json`,

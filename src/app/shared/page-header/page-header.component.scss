@@ -1,0 +1,119 @@
+:host { display: block; flex: 0 0 auto; min-width: 0; }
+.drx-page-header {
+  box-sizing: border-box;
+  display: grid;
+  gap: 4px;
+  padding: 12px var(--hub-page-gutter, 24px) 12px;
+  min-width: 0;
+  color: var(--drx-gray-900, #20253b);
+  background: #f7f8fb;
+}
+.drx-page-header__navigation { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
+.drx-page-header__breadcrumb { display: flex; align-items: center; flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.drx-page-header__breadcrumb drx-breadcrumb { display: block; min-width: 0; }
+.drx-page-header__navigation drx-button { flex: 0 0 auto; }
+.drx-page-header__main { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; min-width: 0; }
+.drx-page-header__identity { flex: 1 1 250px; min-width: 0; overflow-wrap: anywhere; }
+.drx-page-header__identity h1 { margin: 0; line-height: 1.2; }
+.drx-page-header__identity p { margin: 4px 0 0; line-height: 1.4; }
+.drx-page-header__actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; min-width: 0; max-width: 100%; }
+/* Templates are declared in remote views, therefore these scoped selectors
+   must also match projected DS components rather than local elements only. */
+:host ::ng-deep .drx-page-header__actions > hub-page-action { flex: 0 1 auto; max-width: 100%; }
+:host ::ng-deep .drx-page-header__navigation drx-breadcrumb :is(nav,ol,ul) { margin: 0; padding-block: 0; }
+@media(max-width: 760px) {
+  .drx-page-header { padding: 10px var(--hub-page-gutter, 16px); }
+  .drx-page-header__main { align-items: flex-start; }
+  .drx-page-header__identity { flex-basis: 100%; }
+  :host ::ng-deep .drx-page-header__identity h1 { font-size: clamp(1.25rem, 4.5vw, 1.75rem); line-height: 1.2; }
+  .drx-page-header__actions { flex: 1 1 100%; justify-content: flex-start; }
+}
+
+/* Mobile layout is selected by the Shell viewport store, including native
+   Ionic WebViews. No MFE-specific header offsets or viewport-fixed bars. */
+.drx-page-header--compact {
+  gap: 2px;
+  padding: 4px var(--hub-page-gutter, 16px) 10px;
+  max-width: 100%;
+}
+.drx-page-header--compact .drx-page-header__navigation {
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-height: 44px;
+  align-items: center;
+}
+.drx-page-header--compact .drx-page-header__back { flex: 0 0 auto; }
+:host ::ng-deep .drx-page-header--compact .drx-page-header__back button {
+  min-height: 44px;
+  padding-inline: 4px;
+  margin: 0;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.drx-page-header--compact .drx-page-header__breadcrumb {
+  flex: 1 1 0;
+  display: block;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  white-space: nowrap;
+  scrollbar-width: none;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.drx-page-header--compact .drx-page-header__breadcrumb::-webkit-scrollbar { display: none; }
+.drx-page-header--compact .drx-page-header__breadcrumb drx-breadcrumb { width: max-content; }
+:host ::ng-deep .drx-page-header--compact .drx-page-header__breadcrumb :is(nav, ol, ul) {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 4px;
+}
+:host ::ng-deep .drx-page-header--compact .drx-page-header__breadcrumb :is(a, span, li) {
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.drx-page-header--compact .drx-page-header__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+.drx-page-header--compact .drx-page-header__identity { min-width: 0; max-width: 100%; }
+:host ::ng-deep .drx-page-header--compact .drx-page-header__identity h1 {
+  margin: 0;
+  font-size: clamp(1.125rem, 4.8vw, 1.375rem);
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+:host ::ng-deep .drx-page-header--compact .drx-page-header__identity p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.drx-page-header--compact .drx-page-header__actions {
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+}
+.drx-page-header--compact .drx-page-header__actions:empty { display: none; }
+:host ::ng-deep .drx-page-header--compact .drx-page-header__actions > hub-page-action {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: 100%;
+}
+:host ::ng-deep .drx-page-header--compact .drx-page-header__actions > hub-page-action drx-button { width: 100%; min-width: 0; }
+:host ::ng-deep .drx-page-header--compact .drx-page-header__actions > hub-page-action button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  height: auto;
+  padding: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.25;
+}

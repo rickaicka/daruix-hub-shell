@@ -48,7 +48,10 @@
     "sync:mobile": "node -e \"const fs=require('node:fs');const source='dist/daruix-hub-shell';const target='www';if(!fs.existsSync(source+'/index.html'))throw new Error('Build do Shell nao encontrado em '+source);fs.rmSync(target,{recursive:true,force:true});fs.cpSync(source,target,{recursive:true});\"",
     "build:mfe:remessas:mobile": "npm --prefix ../daruix-mfe-remessas run build:mobile",
     "build:mfe:ordens-compra:mobile": "npm --prefix ../mfe-daruix-ordens-compra run build:mobile",
-    "build:mfes:mobile": "npm run build:mfe:obras && npm run build:mfe:cadastros && npm run build:mfe:remessas:mobile && npm run build:mfe:ordens-compra:mobile"
+    "build:mfes:mobile": "npm run build:mfe:obras && npm run build:mfe:cadastros && npm run build:mfe:remessas:mobile && npm run build:mfe:ordens-compra:mobile",
+    "start:homol": "ng serve --configuration=homol-local",
+    "build:homol-local": "ng build --configuration=homol-local",
+    "dev:homol": "node scripts/check-homol-local.cjs && concurrently -k -n SHELL,CADASTROS,OBRAS,REMESSAS,ORDENS -c cyan,yellow,magenta,green,blue \"npm run start:homol\" \"npm --prefix ../mfe-daruix-cadastros run start:homol\" \"npm --prefix ../mfe-daruix-obras run start:homol\" \"npm --prefix ../daruix-mfe-remessas run start:homol\" \"npm --prefix ../mfe-daruix-ordens-compra run start:homol\""
   },
   "prettier": {
     "overrides": [
