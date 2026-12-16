@@ -22,14 +22,41 @@ import {
   DrxSidebarFeature,
   DrxSidebarModule,
   DrxSidebarSelection,
-  DrxBreadcrumbComponent,
   type DrxBreadcrumbItem
 } from '@daruix/hub-ui';
+
+import { PageHeaderComponent } from '../../../shared/page-header/page-header.component';
+import { PageHeaderRegistry } from '../../../shared/page-header/page-header.registry';
+import { HUB_PAGE_HEADER_PORT } from '../../../shared/page-header/page-header.port';
 
 import { AuthStore } from '../../auth/store/auth.store';
 import { ViewportStore } from '../../device/viewport.store';
 import { HubIconComponent } from '../../icons/hub-icon.component';
 import { DrxHubHeaderComponent } from '../../../shared/drx-hub-header/drx-hub-header.component';
+
+/** Retorno das páginas de listagem/entrada; editores tratam o próprio fluxo. */
+export function resolveHubBackTarget(url: string): string | null {
+  const [rawPath, query = ''] = url.split('#')[0].split('?');
+  const path = rawPath.replace(/\/+$/, '');
+  const params = new URLSearchParams(query);
+  if (path === '/hub/gestao-administrativa/cadastro-clientes' && (Number.isInteger(Number(params.get('clientId'))) && Number(params.get('clientId')) > 0 || params.get('nova') === '1')) return null;
+  if (path === '/hub/obras/composicao-servicos' && (Number.isInteger(Number(params.get('compositionId'))) && Number(params.get('compositionId')) > 0 || params.get('nova') === '1')) return null;
+  if (path === '/hub/obras/mapas-cotacao' && /^\d+$/.test(params.get('mapa') ?? '')) return null;
+  const parent: Record<string, string> = {
+    '/hub/gestao-administrativa': '/hub/dashboard',
+    '/hub/obras': '/hub/dashboard',
+    '/hub/remessas/lista': '/hub/dashboard',
+    '/hub/ordens-compra/todas': '/hub/dashboard',
+    '/hub/ordens-compra/ordens-compra-cadastro': '/hub/dashboard',
+    '/hub/gestao-administrativa/cadastro-propostas': '/hub/gestao-administrativa',
+    '/hub/gestao-administrativa/cadastro-clientes': '/hub/gestao-administrativa',
+    '/hub/gestao-administrativa/fornecedores-cotacao': '/hub/gestao-administrativa',
+    '/hub/gestao-administrativa/contratos-mao-de-obra': '/hub/gestao-administrativa',
+    '/hub/obras/composicao-servicos': '/hub/obras',
+    '/hub/obras/mapas-cotacao': '/hub/obras',
+  };
+  return parent[path] ?? null;
+}
 
 export function resolvePageHeaderVisibility(root: ActivatedRouteSnapshot): boolean {
   let visible = true;
@@ -45,12 +72,13 @@ export function resolvePageHeaderVisibility(root: ActivatedRouteSnapshot): boole
 @Component({
   selector: 'app-hub-layout',
   standalone: true,
+  providers: [PageHeaderRegistry, { provide: HUB_PAGE_HEADER_PORT, useExisting: PageHeaderRegistry }],
   imports: [
     RouterOutlet,
+    PageHeaderComponent,
     DrxHubHeaderComponent,
     HubIconComponent,
     DrxSidebarComponent,
-    DrxBreadcrumbComponent,
     IonContent
   ],
   templateUrl: './hub-layout.component.html',
@@ -71,6 +99,13 @@ export class HubLayoutComponent {
   readonly sidebarCollapsed = signal(false);
   readonly expandedGroups = signal<Record<string, boolean>>({});
   readonly mobileMenuOpen = signal(false);
+
+  readonly backTarget = signal(resolveHubBackTarget(this.router.url));
+
+  goBack(): void {
+    const target = this.backTarget();
+    if (target) void this.router.navigateByUrl(target);
+  }
 
   readonly currentUrl = signal(
     this.normalizeRoute(this.router.url)
@@ -201,6 +236,7 @@ export class HubLayoutComponent {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(event => {
+        this.backTarget.set(resolveHubBackTarget(event.urlAfterRedirects));
         this.currentUrl.set(
           this.normalizeRoute(event.urlAfterRedirects)
         );

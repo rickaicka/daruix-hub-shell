@@ -1,0 +1,33 @@
+@if (visible()) {
+  <header class="drx-page-header" [class.drx-page-header--compact]="compact()" aria-label="Cabeçalho da página">
+    @if (displayBreadcrumb().length || hasBack()) {
+      <div class="drx-page-header__navigation">
+        @if (hasBack()) {
+          <drx-button class="drx-page-header__back" type="button" variant="tertiary" font="gothic" size="small" [disabled]="state().back?.disabled() ?? false" (click)="back()"><span aria-hidden="true">←</span> Voltar</drx-button>
+        }
+        @if (displayBreadcrumb().length) {
+          <div class="drx-page-header__breadcrumb" [attr.title]="breadcrumbText()">
+            <drx-breadcrumb [items]="displayBreadcrumb()" />
+          </div>
+        }
+      </div>
+    }
+    @if (state().identity || (showTitle() && title()) || state().actions.length) {
+      <div class="drx-page-header__main">
+        <div class="drx-page-header__identity">
+          @if (state().identity; as identity) {
+            <ng-container [ngTemplateOutlet]="identity" />
+          } @else if (showTitle() && title()) {
+            <h1 class="drx-font-gothic-title-md bold-font">{{ title() }}</h1>
+            @if (subtitle()) { <p class="quicksand-m">{{ subtitle() }}</p> }
+          }
+        </div>
+        @if (state().actions.length) {
+          <div class="drx-page-header__actions" role="group" aria-label="Ações da página">
+            @for (action of state().actions; track action) { <ng-container [ngTemplateOutlet]="action" /> }
+          </div>
+        }
+      </div>
+    }
+  </header>
+}
