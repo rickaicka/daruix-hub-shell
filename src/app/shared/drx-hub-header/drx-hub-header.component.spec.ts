@@ -1,3 +1,5 @@
+﻿import { of } from 'rxjs';
+import { HubNotificationsService } from './hub-notifications.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
@@ -10,16 +12,16 @@ describe('DrxHubHeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DrxHubHeaderComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), { provide: HubNotificationsService, useValue: { list: () => of({ results: [], unread: 0 }) } }]
     })
     .compileComponents();
 
     fixture = TestBed.createComponent(DrxHubHeaderComponent);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.detectChanges();
   });
 
-  it('abre e fecha as opções pelo botão do perfil', () => {
+  it('abre e fecha as opÃ§Ãµes pelo botÃ£o do perfil', () => {
     const trigger = fixture.nativeElement.querySelector('.user-more') as HTMLButtonElement;
     trigger.click();
     fixture.detectChanges();
@@ -30,7 +32,7 @@ describe('DrxHubHeaderComponent', () => {
     expect(fixture.nativeElement.querySelector('.user-dropdown')).toBeNull();
   });
 
-  it('emite logout e fecha as opções ao clicar em Sair', () => {
+  it('emite logout e fecha as opÃ§Ãµes ao clicar em Sair', () => {
     let count = 0;
     const subscription = component.logoutSelected.subscribe(() => count++);
     component.toggleUserMenu();
@@ -42,7 +44,7 @@ describe('DrxHubHeaderComponent', () => {
     subscription.unsubscribe();
   });
 
-  it('fecha com Escape e devolve o foco ao botão do perfil', () => {
+  it('fecha com Escape e devolve o foco ao botÃ£o do perfil', () => {
     component.toggleUserMenu();
     fixture.detectChanges();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
@@ -63,3 +65,4 @@ describe('DrxHubHeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 });
+

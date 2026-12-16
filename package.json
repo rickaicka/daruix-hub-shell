@@ -24,7 +24,7 @@
     "sync:mfe:ordens-compra": "node -e \"const fs=require('node:fs');const source='../mfe-daruix-ordens-compra/dist/mfe-daruix-ordens-compra';const target='public/remotes/ordens-compra';if(!fs.existsSync(source))throw new Error('Build do MFE nao encontrado: '+source);fs.rmSync(target,{recursive:true,force:true});fs.mkdirSync(target,{recursive:true});fs.cpSync(source,target,{recursive:true});\"",
     "build:mobile": "npm run build:bundled",
     "test": "ng test",
-    "test:ci": "ng test --watch=false",
+    "test:ci": "ng test --watch=false --browsers=chromium",
     "android:sync": "npm run build:mobile && npx cap sync android",
     "android:run": "npm run android:sync && npx cap run android --no-sync",
     "android:open": "npx cap open android",
@@ -97,13 +97,17 @@
     "@ionic/cli": "^7.2.1",
     "@softarc/native-federation-node": "^3.3.4",
     "@types/jasmine": "~5.1.0",
+    "@vitest/browser-playwright": "^4.1.12",
     "concurrently": "^9.2.1",
     "jasmine-core": "~5.8.0",
+    "jsdom": "^27.4.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~5.9.3"
+    "playwright": "^1.66.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.1.12"
   }
 }

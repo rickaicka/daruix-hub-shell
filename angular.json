@@ -49,6 +49,9 @@
           "defaultConfiguration": "development"
         },
         "test": {
+          "options": {
+            "buildTarget": "daruix-hub-shell:esbuild:development"
+          },
           "builder": "@angular/build:unit-test"
         },
         "esbuild": {
